@@ -1,76 +1,84 @@
-# 🛡️ Phishing Website Classification using Machine Learning
+# Phishing Website Classification with Machine Learning
 
-## 📊 Overview
+Classifying websites as **phishing**, **suspicious** or **legitimate** from nine behavioural and URL features, using a Decision Tree and a Random Forest in scikit-learn.
 
-This project applies machine learning techniques to detect phishing websites using behavioral features. The model classifies websites as:
+**Result in one line:** both models reach about **88% accuracy** on a stratified 20% hold-out set; the small *suspicious* class is the hard one (F1 about 0.65 to 0.67).
 
-- **1** → Phishing (Malicious)  
-- **0** → Suspicious (Neutral)  
-- **-1** → Legitimate (Safe)
+## Dataset
 
-Built using Python, this project showcases skills in data analytics, EDA, and predictive modeling with Decision Trees.
+- **Source:** [UCI Machine Learning Repository, Website Phishing](https://archive.ics.uci.edu/dataset/379/website+phishing) (file: `PhishingData.arff`)
+- **Size:** 1,353 websites, 9 predictors and 1 target (`Result`)
+- **Classes:** `-1` phishing (702), `0` suspicious (103), `1` legitimate (548)
+- **Quality:** no missing values; duplicate rows were kept because they reflect repeated real-world patterns
 
----
+| Feature | Meaning |
+|---|---|
+| `SFH` | Server form handler behaviour |
+| `popUpWidnow` | Pop-up window use (spelling as in the source file) |
+| `SSLfinal_State` | SSL certificate status |
+| `Request_URL` | Share of external objects requested by the page |
+| `URL_of_Anchor` | Behaviour of anchor links |
+| `web_traffic` | Site traffic rank signal |
+| `URL_Length` | Length category of the URL |
+| `age_of_domain` | Domain age signal |
+| `having_IP_Address` | Whether an IP address is used in the URL |
 
-## 📁 Dataset
+## Method
 
-- **Source**: [UCI Phishing Websites Dataset](https://archive.ics.uci.edu/dataset/379/website+phishing)  
-- **Instances**: 1,353  
-- **Features**: 9 behavior-based predictors  
-- **Target**: `Result` column with values -1, 0, or 1
+1. **Load:** parse the `.arff` file with `liac-arff` into a pandas DataFrame
+2. **Explore:** class balance, feature distributions, correlation matrix, PCA projection
+3. **Split:** 80/20 train/test, `stratify=y`, `random_state=42` (1,082 train / 271 test rows)
+4. **Model:** `DecisionTreeClassifier` and `RandomForestClassifier` with default settings
+5. **Evaluate:** confusion matrix and classification report on the held-out test set
 
-Key features include:
-- Pop-up behavior  
-- SSL Certificate status  
-- Domain age  
-- IP tracking behavior  
-- URL structure
+## Results
 
----
+Test set of 271 websites.
 
-## 🧰 Technologies Used
+| Model | Accuracy | Macro F1 | F1 phishing | F1 suspicious | F1 legitimate |
+|---|---|---|---|---|---|
+| Decision Tree | 0.88 | 0.82 | 0.91 | 0.67 | 0.89 |
+| Random Forest | 0.88 | 0.81 | 0.90 | 0.65 | 0.88 |
 
-- Python 3.x  
-- Pandas, NumPy  
-- Seaborn, Matplotlib  
-- Scikit-learn  
-- `liac-arff` for loading `.arff` files  
+Decision Tree detail (precision / recall): phishing 0.90 / 0.91, suspicious 0.72 / 0.62, legitimate 0.88 / 0.89.
 
----
+**Reading the results:** the models separate phishing and legitimate sites well. *Suspicious* has only 103 examples, so recall is lower, and class weighting or resampling would be the next thing to try.
 
-## 🧪 Methodology
+### Visuals
 
-1. **Data Loading**  
-   - Parsed `.arff` file and created a DataFrame
+| Class distribution | Feature correlation |
+|---|---|
+| ![Target class distribution](images/target_distribution.png) | ![Correlation matrix](images/correlation_matrix.jpg) |
 
-2. **Data Cleaning**  
-   - No missing values found  
-   - Duplicates retained as they reflect realistic web behavior
+## Repository layout
 
-3. **Exploratory Data Analysis (EDA)**  
-   - Feature distribution visualization  
-   - Standard deviation checks for feature relevance
+```
+Data_Analystic_Project .ipynb              Main notebook (analysis and models)
+PhishingData.arff                          Dataset
+Data_Analystic_Project_Report.pdf          Written report
+Phishing_Project_Detailed_Presentation.pptx   Slide deck
+images/                                    Figures used above
+```
 
-4. **Modeling**  
-   - Trained a Decision Tree classifier  
-   - Evaluated performance using accuracy, confusion matrix
+## Run it
 
----
+```bash
+git clone https://github.com/adibamba/phishing-classification.git
+cd phishing-classification
+python -m venv .venv && source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install pandas numpy scikit-learn seaborn matplotlib liac-arff jupyter
+jupyter notebook "Data_Analystic_Project .ipynb"
+```
 
-## 📈 Results
+Run all cells top to bottom. Results are reproducible because the split and models use `random_state=42`.
 
-| Metric        | Value     |
-|---------------|-----------|
-| Accuracy      | *88%* |
-| Precision     | *90%* |
-| Recall        | *91%* |
+## Limitations and next steps
 
-## 📷 Key Visualizations
+- [ ] Add cross-validation and hyperparameter search instead of a single split
+- [ ] Handle the small *suspicious* class (class weights, SMOTE) and compare macro F1
+- [ ] Add feature importance and a short error analysis
+- [ ] Add a `requirements.txt` and a script version of the notebook
 
-### 🎯 Target Variable Distribution
+## Author
 
-![Target Distribution](images/target_distribution.png)
-
-### 🌳 Decision Tree Visualization
-
-![Decision Tree](images/decision_tree.png)
+**Abdoulie A. Jallow**: Azure, Microsoft 365 and security engineer (MSc Applied Mathematics and Computer Science) · [aajallow.live](https://aajallow.live) · [LinkedIn](https://www.linkedin.com/in/abdoulie-a-j-339ba4226)
